@@ -1,8 +1,8 @@
 /**
- * @file 261127_Conectividade
+ * @file 261202_Conectividade_AWS
  * @brief
  * @author Mariana de Oliveira Carneiro
- * @date 2026-11-27
+ * @date 2026-12-02
  * @version 1.0.0
  */
 
@@ -11,7 +11,7 @@
 #include <ArduinoJson.h>
 #include <time.h>
 
-//------prototipos-----//
+/** @brief PROTÓTIPOS */
 void aoSalvarPortal(const String &ssid);
 void aoConectarWiFi();
 void aoDesconectarWiFi();
@@ -24,13 +24,21 @@ void aoReceberMensagemMQTT(const char *topico, const String &mensagem);
 void confirmarRecebimentoMensagem(const char *id, bool ok, const String &texto);
 time_t tempoAgora_posix();
 
-//------portal-----//
-#define NOME_PORTAL "Portal_Mariana"       // nome da rede
-#define SENHA_PORTAL nullptr               // ponteiro vazio = sem senha
-const uint8_t QNT_FALHAS_ABRIR_PORTAL = 3; // quantia de tentativas de conexao para abrir automaticamente o portal
-const uint32_t TEMPO_PORTAL_SEG = 120;     // fehca em dois minutos
+/** @brief PORTAL */
+#define NOME_PORTAL "PortalMariana"
+#define SENHA_PORTAL nullptr
+const uint8_t QNT_FALHAS_ABRIR_PORTAL = 3;
+const uint32_t TEMPO_PORTAL_SEG = 120;
+/**
+ * @attention
+ * #define NOME_PORTAL : Nome da rede.
+ * #define SENHA_PORTAL : Senha da rede.
+ * nullptr : Sem senha.
+ * const uint8_t QNT_FALHAS_ABRIR_PORTAL : Quantas tentativas de conexão para abrir o portal.
+ * const uint32_t TEMPO_PORTAL_SEG : Em quanto tempo o portal fecha.
+ */
 
-// ------aws iot core ------ //
+/** @brief AWS IOT CORE */
 #define BROKER "afp9p6s0558q6-ats.iot.us-east-1.amazonaws.com"
 #define PORTA_BROKER 8883
 #define CLIENT_ID "esp32-mariana"
@@ -40,28 +48,43 @@ const uint32_t TEMPO_PORTAL_SEG = 120;     // fehca em dois minutos
 #define CERT_CHAVE "/certs/private.pem.key"
 const uint32_t INTERVALO_ENVIO_MS = 5000LU;
 
-// relogio
+/** @brief RELÓGIO */
 #define FUSO_HORARIO "<-03>3"
 #define SERVIDOR_NTP_1 "pool.ntp.org"
 #define SERVIDOR_NTP_2 "time.google.com"
-const time_t TS_MINIMO = 1767225600LL; // 1.767.225.600 -> 01/01/2026 00:00
+const time_t TS_MINIMO = 1767225600LL;
+/**
+ * @attention
+ * 1.767.225.600 == 01/01/2026 00:00
+ */
 
-// ------topicos globais------ //
+/** @brief TÓPICOS GLOBAIS */
 const char *TOPICO_PUB[] = {
-    BASE_TOPICO "/telemetria", //? envia os dados
-    BASE_TOPICO "/resposta"    //? confirma o comando
-};
+    BASE_TOPICO "/telemetria",
+    BASE_TOPICO "/resposta"};
+/**
+ * @attention
+ * BASE_TOPICO "/telemetria" : Envia os dados.
+ * BASE_TOPICO "/resposta" : Confirma o comando.
+ */
 
 const char *TOPICO_SUB[] = {
-    BASE_TOPICO "/comando" //? recebe o comando
-};
+    BASE_TOPICO "/comando"};
+/**
+ * @attention
+ * BASE_TOPICO "/comando" : Recebe o comando.
+ */
 
-//? informa a biblioteca sobre onde estao os topicos e susas quantidades
+/** @brief INFORMA A BIBLIOTECA SOBRE ONDE ESTÃO OS TÓPICOS E SUAS QUANTIDADES */
 ConfigTopicos topicos = {TOPICO_PUB, 2, TOPICO_SUB, 1};
 
-// ------HARDWARE ------ //
+/** @brief HARDWARE */
 const int PINO_BOOT = 0;
-const uint32_t TEMPO_BOTAO_ABRIR_PORTAL_MS = 3000; // quando o botao for apertado por 3 seg abre o portal
+const uint32_t TEMPO_BOTAO_ABRIR_PORTAL_MS = 3000;
+/**
+ * @attention
+ * const uint32_t TEMPO_BOTAO_ABRIR_PORTAL_MS = 3000; : Quando o botão for apertado por 3 segundos o portal abre.
+ */
 
 void setup()
 {
@@ -84,14 +107,17 @@ void loop()
 }
 
 void iniciarConexao()
-{ // conectividade.definirPortalAutomatico(ativo, nome, senha, falhas);
-  //  ativo = liga ou desliga
-  //  nome = nome da rede
-  //  senha = senha do poral. nullptr para sem senha
-  //  falhas = quantas tentativas antes de abrir
-  conectividade.definirPortalAutomatico(true, NOME_PORTAL, SENHA_PORTAL, QNT_FALHAS_ABRIR_PORTAL); // faz  a biblioteca abrir sozinha
+{ 
+  conectividade.definirPortalAutomatico(true, NOME_PORTAL, SENHA_PORTAL, QNT_FALHAS_ABRIR_PORTAL);
+  /**
+ * @attention
+ * ATIVO == true ou false.
+ * NOME == Nome da rede.
+ * SENHA == Senha da rede.
+ * FALHAS == Quantas tentativas antes de abrir o portal.
+ */
 
-  // registra a funcao que a biblioteca chama quando alguem clica em "salvar e conectar" na pg inicial
+  /** @brief registra a funcao que a biblioteca chama quando alguem clica em "salvar e conectar" na pg inicial */
   conectividade.registrarCallbackPortalSalvo(aoSalvarPortal);
 
   // registra a funcao chamada toda vez que o wifi conecta
